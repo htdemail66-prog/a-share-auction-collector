@@ -73,6 +73,7 @@ def _complete_three_board_report() -> dict:
         "quality": {"label": "good", "anomalies": []},
         "boards": boards,
         "market_total": {
+            "board": "目标三板",
             "stock_count": 300,
             "valid_stock_count": 300,
             "missing_stock_count": 0,
