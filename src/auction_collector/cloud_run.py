@@ -71,6 +71,7 @@ def is_publishable(report: dict) -> bool:
 
     return bool(
         quality.get("label") == "good"
+        and market.get("board") == "目标三板"
         and stock_count > 0
         and valid_count == stock_count
         and missing_count == 0
