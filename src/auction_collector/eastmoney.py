@@ -19,7 +19,6 @@ BOARD_FILTERS = {
     "上海主板": {"fs": "m:1 t:2", "exchange": "上海证券交易所", "market_id": 1},
     "深圳主板": {"fs": "m:0 t:6", "exchange": "深圳证券交易所", "market_id": 0},
     "创业板": {"fs": "m:0 t:80", "exchange": "深圳证券交易所", "market_id": 0},
-    "科创板": {"fs": "m:1 t:23", "exchange": "上海证券交易所", "market_id": 1},
 }
 
 
