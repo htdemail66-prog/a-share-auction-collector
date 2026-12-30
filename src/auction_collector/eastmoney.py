@@ -138,6 +138,7 @@ class EastmoneyClient:
                         "auction_price": row.get("f17"),
                         "previous_close": row.get("f18"),
                         "market_status": row.get("f292"),
+                        "raw_path": f"raw/{raw_day_dir.name}/pool_{board}_{page:03d}.json",
                     }
                 total = int(data.get("total") or 0)
                 if not rows or page * 200 >= total:
@@ -152,9 +153,9 @@ class EastmoneyClient:
         snapshot: dict[str, Any],
         captured_at: datetime,
     ) -> AuctionRecord:
-        source = "eastmoney.clist/09:26/f6+trends2-sample-gate"
+        source = "eastmoney.clist/snapshot-f6; sample-gated-by-trends2"
         fetched_at = captured_at.isoformat(timespec="seconds")
-        raw_path = f"raw/{expected_date.isoformat()}/pool_*.json"
+        raw_path = snapshot.get("raw_path")
         try:
             amount = int(round(float(snapshot["auction_amount"])))
             price = float(snapshot["auction_price"])
@@ -171,7 +172,7 @@ class EastmoneyClient:
                 exchange=stock.exchange,
                 board=stock.board,
                 logical_auction_time=f"{expected_date.isoformat()} 09:25:00",
-                source_timestamp=captured_at.strftime("%Y-%m-%d %H:%M:%S"),
+                source_timestamp=None,
                 auction_volume_hands=volume_hands,
                 auction_amount=amount,
                 auction_price=price,
