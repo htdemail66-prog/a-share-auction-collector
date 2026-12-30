@@ -102,7 +102,7 @@ def publish_latest(root: Path, report: dict) -> Path:
         "quality": report["quality"]["label"],
         "generated_at": report["generated_at"],
         "report_path": f"data/{trade_date}/report.json",
-        "semantics": "09:25 final opening auction; Eastmoney source row 09:26/f57",
+        "semantics": "logical auction time 09:25; clist snapshot f6, cross-checked against trends2 09:26/f57 sample gate",
     }
     (latest_dir / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
