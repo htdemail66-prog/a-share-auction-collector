@@ -44,12 +44,9 @@ def test_publish_latest_never_accepts_poor_or_empty_report(tmp_path) -> None:
 def test_publish_latest_copies_only_verified_public_outputs(tmp_path) -> None:
     day_dir = tmp_path / "data" / "2026-08-24"
     day_dir.mkdir(parents=True)
-    report = {
-        "date": "2026-08-24",
-        "generated_at": "2026-08-24T09:28:00+08:00",
-        "quality": {"label": "good"},
-        "market_total": {"valid_stock_count": 5000, "auction_amount": 123},
-    }
+    report = _complete_three_board_report()
+    report["date"] = "2026-08-24"
+    report["generated_at"] = "2026-08-24T09:28:00+08:00"
     for name in ("report.json", "quality.json", "board_summary.csv", "top20.csv", "industry_summary.csv"):
         (day_dir / name).write_text(json.dumps(report), encoding="utf-8")
     latest = publish_latest(tmp_path, report)
