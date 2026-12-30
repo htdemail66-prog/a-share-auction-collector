@@ -71,6 +71,7 @@ def test_snapshot_conversion_uses_captured_amount(tmp_path) -> None:
             "auction_amount": 37_876_098,
             "auction_price": 1271.01,
             "previous_close": 1272.83,
+            "raw_path": "raw/2026-08-24/pool_上海主板_001.json",
         },
         captured,
     )
