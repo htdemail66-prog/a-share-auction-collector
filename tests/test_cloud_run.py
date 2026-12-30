@@ -58,3 +58,50 @@ def test_publish_latest_copies_only_verified_public_outputs(tmp_path) -> None:
     assert manifest["date"] == "2026-08-24"
     assert manifest["quality"] == "good"
     assert not (latest / "stock_auction.csv").exists()
+
+
+def _complete_three_board_report() -> dict:
+    board_names = ("上海主板", "深圳主板", "创业板")
+    boards = [
+        {
+            "board": name,
+            "stock_count": 100,
+            "valid_stock_count": 100,
+            "missing_stock_count": 0,
+            "data_quality": "good",
+        }
+        for name in board_names
+    ]
+    return {
+        "quality": {"label": "good", "anomalies": []},
+        "boards": boards,
+        "market_total": {
+            "stock_count": 300,
+            "valid_stock_count": 300,
+            "missing_stock_count": 0,
+            "auction_amount": 123456,
+        },
+    }
+
+
+def test_publishable_requires_complete_clean_three_board_report() -> None:
+    report = _complete_three_board_report()
+    assert is_publishable(report)
+
+    report["quality"]["label"] = "warning"
+    assert not is_publishable(report)
+
+
+def test_publishable_rejects_missing_board_missing_stock_and_anomaly() -> None:
+    report = _complete_three_board_report()
+    report["boards"] = report["boards"][:2]
+    assert not is_publishable(report)
+
+    report = _complete_three_board_report()
+    report["market_total"]["missing_stock_count"] = 1
+    report["market_total"]["valid_stock_count"] = 299
+    assert not is_publishable(report)
+
+    report = _complete_three_board_report()
+    report["quality"]["anomalies"] = ["synthetic anomaly for test"]
+    assert not is_publishable(report)
