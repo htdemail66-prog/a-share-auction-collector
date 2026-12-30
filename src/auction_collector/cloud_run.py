@@ -40,12 +40,43 @@ def wait_for_live_window(
 
 
 def is_publishable(report: dict) -> bool:
+    """Only publish complete, clean three-board reports as the latest ranking."""
     market = report.get("market_total") or {}
     quality = report.get("quality") or {}
+    boards = report.get("boards") or []
+    expected_boards = {"上海主板", "深圳主板", "创业板"}
+
+    try:
+        stock_count = int(market.get("stock_count") or 0)
+        valid_count = int(market.get("valid_stock_count") or 0)
+        missing_count = int(market.get("missing_stock_count") or 0)
+        amount = int(market.get("auction_amount") or 0)
+    except (TypeError, ValueError):
+        return False
+
+    board_names = {item.get("board") for item in boards}
+    try:
+        boards_complete = (
+            board_names == expected_boards
+            and all(
+                int(item.get("stock_count") or 0) > 0
+                and int(item.get("valid_stock_count") or 0) == int(item.get("stock_count") or 0)
+                and int(item.get("missing_stock_count") or 0) == 0
+                and item.get("data_quality") == "good"
+                for item in boards
+            )
+        )
+    except (TypeError, ValueError):
+        return False
+
     return bool(
-        quality.get("label") in {"good", "warning"}
-        and int(market.get("valid_stock_count") or 0) > 0
-        and int(market.get("auction_amount") or 0) > 0
+        quality.get("label") == "good"
+        and stock_count > 0
+        and valid_count == stock_count
+        and missing_count == 0
+        and amount > 0
+        and not quality.get("anomalies")
+        and boards_complete
     )
 
 
