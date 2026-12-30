@@ -278,7 +278,7 @@ def build_report(
             valid_records.append(record)
 
     boards = []
-    board_order = ["上海主板", "深圳主板", "创业板", "科创板"]
+    board_order = ["上海主板", "深圳主板", "创业板"]
     for board in board_order:
         stock_count = pool_counts[board]
         valid_count = valid_counts[board]
