@@ -81,6 +81,8 @@ def is_publishable(report: dict) -> bool:
 
 
 def publish_latest(root: Path, report: dict) -> Path:
+    if not is_publishable(report):
+        raise CollectionBlocked("refusing to publish an incomplete, warning, poor, or anomalous report")
     trade_date = str(report["date"])
     day_dir = root / "data" / trade_date
     latest_dir = root / "latest"
