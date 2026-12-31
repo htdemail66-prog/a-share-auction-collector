@@ -24,8 +24,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install dependency
-        run: python -m pip install requests
+      - name: Install dependencies
+        run: python -m pip install requests pytest
+      - name: Run scanner unit tests
+        run: PYTHONPATH=src:. pytest -q tests/test_intraday_market_scan.py
       - name: Run market scan
         run: python scripts/intraday_market_scan.py --output latest/intraday_report.json
       - name: Upload report
