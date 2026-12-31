@@ -202,7 +202,7 @@ class Repository:
             """
             SELECT auction_amount
               FROM daily_board_summary
-             WHERE board='全A' AND date < ? AND auction_amount > 0
+             WHERE board='目标三板' AND date < ? AND auction_amount > 0
              ORDER BY date DESC LIMIT ?
             """,
             (trade_date, limit),
@@ -278,7 +278,7 @@ def build_report(
             valid_records.append(record)
 
     boards = []
-    board_order = ["上海主板", "深圳主板", "创业板", "科创板"]
+    board_order = ["上海主板", "深圳主板", "创业板"]
     for board in board_order:
         stock_count = pool_counts[board]
         valid_count = valid_counts[board]
@@ -381,7 +381,7 @@ def build_report(
         "date": trade_date,
         "market_total": {
             "date": trade_date,
-            "board": "全A",
+            "board": "目标三板",
             "auction_amount": market_current,
             "previous_auction_amount": market_previous,
             "change_amount": market_change,

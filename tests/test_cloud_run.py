@@ -44,12 +44,9 @@ def test_publish_latest_never_accepts_poor_or_empty_report(tmp_path) -> None:
 def test_publish_latest_copies_only_verified_public_outputs(tmp_path) -> None:
     day_dir = tmp_path / "data" / "2026-08-24"
     day_dir.mkdir(parents=True)
-    report = {
-        "date": "2026-08-24",
-        "generated_at": "2026-08-24T09:28:00+08:00",
-        "quality": {"label": "good"},
-        "market_total": {"valid_stock_count": 5000, "auction_amount": 123},
-    }
+    report = _complete_three_board_report()
+    report["date"] = "2026-08-24"
+    report["generated_at"] = "2026-08-24T09:28:00+08:00"
     for name in ("report.json", "quality.json", "board_summary.csv", "top20.csv", "industry_summary.csv"):
         (day_dir / name).write_text(json.dumps(report), encoding="utf-8")
     latest = publish_latest(tmp_path, report)
@@ -58,3 +55,51 @@ def test_publish_latest_copies_only_verified_public_outputs(tmp_path) -> None:
     assert manifest["date"] == "2026-08-24"
     assert manifest["quality"] == "good"
     assert not (latest / "stock_auction.csv").exists()
+
+
+def _complete_three_board_report() -> dict:
+    board_names = ("上海主板", "深圳主板", "创业板")
+    boards = [
+        {
+            "board": name,
+            "stock_count": 100,
+            "valid_stock_count": 100,
+            "missing_stock_count": 0,
+            "data_quality": "good",
+        }
+        for name in board_names
+    ]
+    return {
+        "quality": {"label": "good", "anomalies": []},
+        "boards": boards,
+        "market_total": {
+            "board": "目标三板",
+            "stock_count": 300,
+            "valid_stock_count": 300,
+            "missing_stock_count": 0,
+            "auction_amount": 123456,
+        },
+    }
+
+
+def test_publishable_requires_complete_clean_three_board_report() -> None:
+    report = _complete_three_board_report()
+    assert is_publishable(report)
+
+    report["quality"]["label"] = "warning"
+    assert not is_publishable(report)
+
+
+def test_publishable_rejects_missing_board_missing_stock_and_anomaly() -> None:
+    report = _complete_three_board_report()
+    report["boards"] = report["boards"][:2]
+    assert not is_publishable(report)
+
+    report = _complete_three_board_report()
+    report["market_total"]["missing_stock_count"] = 1
+    report["market_total"]["valid_stock_count"] = 299
+    assert not is_publishable(report)
+
+    report = _complete_three_board_report()
+    report["quality"]["anomalies"] = ["synthetic anomaly for test"]
+    assert not is_publishable(report)

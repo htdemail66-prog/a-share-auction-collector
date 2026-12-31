@@ -71,12 +71,15 @@ def test_snapshot_conversion_uses_captured_amount(tmp_path) -> None:
             "auction_amount": 37_876_098,
             "auction_price": 1271.01,
             "previous_close": 1272.83,
+            "raw_path": "raw/2026-08-24/pool_上海主板_001.json",
         },
         captured,
     )
     assert record.is_valid
     assert record.auction_amount == 37_876_098
-    assert record.source_timestamp == "2026-08-24 09:26:12"
+    assert record.source_timestamp is None
+    assert record.fetched_at == "2026-08-24T09:26:12+08:00"
+    assert record.raw_path == "raw/2026-08-24/pool_上海主板_001.json"
 
 
 def test_snapshot_zero_is_missing_not_valid_zero(tmp_path) -> None:

@@ -18,7 +18,6 @@ REFERENCE_SAMPLE_CODES = {
     "上海主板": ["600519", "601318", "603259", "605499", "600000"],
     "深圳主板": ["000001", "000858", "001979", "002594", "003816"],
     "创业板": ["300750", "300308", "301269", "301236", "300274"],
-    "科创板": ["688981", "688041", "688256", "688111", "688008"],
 }
 
 
@@ -85,7 +84,7 @@ def run_collection(
                 "outside the verified live snapshot window; use --allow-catchup for per-stock latest-day recovery"
             )
 
-        logger.info("fetching four-board stock pool and structured snapshot")
+        logger.info("fetching three-board stock pool and structured snapshot")
         pool, snapshot = client.fetch_pool_and_snapshot(raw_day_dir)
         _validate_pool(pool)
         logger.info("stock pool size=%s", len(pool))
@@ -108,7 +107,7 @@ def run_collection(
                     enforce_deadline=True,
                 )
             else:
-                logger.info("batch gate passed 20/20; accepting captured 09:26 snapshot")
+                logger.info("batch gate passed 15/15; accepting captured 09:26 snapshot")
                 records = []
                 for stock in pool:
                     record = client.auction_from_snapshot(
@@ -194,7 +193,7 @@ def validate_batch_snapshot(
 ) -> dict[str, Any]:
     by_code = {stock.code: stock for stock in pool}
     samples = [by_code[code] for codes in REFERENCE_SAMPLE_CODES.values() for code in codes if code in by_code]
-    if len(samples) != 20:
+    if len(samples) != 15:
         return {"passed": False, "reason": "reference sample pool incomplete", "sample_count": len(samples)}
 
     results: list[dict[str, Any]] = []
@@ -229,7 +228,7 @@ def validate_batch_snapshot(
     result_path = raw_day_dir / "batch_snapshot_gate.json"
     payload = {
         "captured_at": captured_at.isoformat(timespec="seconds"),
-        "passed": len(results) == 20 and all(item["matched"] for item in results),
+        "passed": len(results) == 15 and all(item["matched"] for item in results),
         "matched_count": sum(1 for item in results if item["matched"]),
         "sample_count": len(results),
         "results": sorted(results, key=lambda item: item["code"]),
