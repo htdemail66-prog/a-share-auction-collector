@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
-      XTICK_TOKEN: \${{ secrets.XTICK_TOKEN }}
+      XTICK_TOKEN: ${{ secrets.XTICK_TOKEN }}
       PYTHONUNBUFFERED: "1"
       TZ: Asia/Shanghai
     steps:
